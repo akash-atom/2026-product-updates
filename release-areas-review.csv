@@ -1,0 +1,144 @@
+date,title,area,source,day_tags
+2026-12-04,API keys now expire, with reminders,Platform,inferred,Platform
+2026-11-27,More device and Slack admin, inside Atomicwork,Integrations,inferred,Integrations+Assets+Platform
+2026-11-27,Find where a support email went,Service desk,inferred,Integrations+Assets+Platform
+2026-11-27,Service Assist opens beside your page,Platform,curated,Integrations+Assets+Platform
+2026-11-26,Forward any request to anyone by email,Service desk,inferred,Agent productivity+Platform
+2026-11-25,Stop changes landing in a freeze,Service desk,curated,Changes+Platform
+2026-11-25,Schedule automations on changes,Service desk,inferred,Changes+Platform
+2026-11-25,Draft, version, and restore change templates,Service desk,inferred,Changes+Platform
+2026-11-24,Describe an automation, review every step,Automations,curated,Automations+Platform
+2026-11-20,Service Assist covers more of the admin portal,Platform,inferred,Universal AI Coworker+Platform
+2026-11-20,Control who can use each tool,AI Workforce,inferred,Universal AI Coworker+Platform
+2026-11-20,Provision access to apps without connectors,AI Workforce,inferred,Universal AI Coworker+Platform
+2026-11-20,See what changed in user updates,AI Workforce,inferred,Universal AI Coworker+Platform
+2026-11-19,Decide exactly what syncs with ServiceNow,Integrations,inferred,Integrations+Automations
+2026-11-18,Connect Okta without an admin API token,Integrations,inferred,Integrations+Platform
+2026-11-17,Mask sensitive data in conversations and tickets,Platform,curated,Platform
+2026-11-16,Test and tune your AI Coworkers,AI Workforce,curated,Universal AI Coworker+Platform
+2026-11-13,Put AI Coworkers on a schedule,AI Workforce,inferred,Universal AI Coworker+Automations
+2026-11-12,Keep secrets out of your code,Automations,inferred,Platform+Automations
+2026-11-05,Tell Service Assist what you need, and it sets it up,AI Workforce,curated,Agent productivity+Platform
+2026-11-04,Bring your own Skills to your AI Workforce,AI Workforce,curated,Universal AI Coworker+Platform
+2026-11-03,Manage Addigy devices alongside your MDMs,Integrations,inferred,Assets+Integrations
+2026-11-02,Slice every default report the way you need,Analytics,inferred,Analytics
+2026-10-30,Forwarded emails reach the right requester,Service desk,inferred,Platform+Agent productivity
+2026-10-29,Start workflows from anywhere, or on a schedule,Automations,inferred,Automations+Platform
+2026-10-28,Make default attributes fit your team's language,Service desk,inferred,Platform+Agent productivity
+2026-10-27,Write a script once, reuse it everywhere,Automations,curated,Universal AI Coworker+Automations
+2026-10-26,Atom's got its 👀 on your Slack threads,AI Workforce,inferred,Universal AI Coworker+Integrations
+2026-10-23,Keep your change data when a stage restarts,Service desk,inferred,Platform+Agent productivity+Changes+Automations
+2026-10-23,Email threads that are easier to follow,Service desk,inferred,Platform+Agent productivity+Changes+Automations
+2026-10-21,See every workflow run, from trigger to ticket,Automations,curated,Automations+Platform
+2026-10-13,Find, filter, and manage anyone from the People directory,Platform,inferred,Platform
+2026-10-09,Approval workflows that handle cancellations,Service desk,inferred,Automations+Agent productivity+Platform+Incidents
+2026-10-09,Close requests in bulk, even when fields are required,Service desk,inferred,Automations+Agent productivity+Platform+Incidents
+2026-10-09,Classify requests by category, type, and item,Service desk,inferred,Automations+Agent productivity+Platform+Incidents
+2026-10-09,Edit problem assessments right on the problem,Service desk,inferred,Automations+Agent productivity+Platform+Incidents
+2026-09-30,Request details, arranged the way you work,Service desk,inferred,Platform+Agent productivity
+2026-09-29,Give every task in a change its own conversation,Service desk,inferred,Changes+Agent productivity
+2026-09-26,Create requests without losing your place,Service desk,inferred,Platform+Agent productivity
+2026-09-26,Reply faster with a better composer,Service desk,inferred,Platform+Agent productivity
+2026-09-26,More context without more clicks,Platform,inferred,Platform+Agent productivity
+2026-09-19,Create tickets by chatting with Atom,AI Workforce,curated,Universal AI Coworker+Agent productivity
+2026-09-19,Reply and change status in one step,Service desk,inferred,Universal AI Coworker+Agent productivity
+2026-09-11,Follow and mention teams, not just people,Service desk,inferred,Agent productivity+Changes+Integrations
+2026-09-11,Restart a stalled approval stage,Service desk,inferred,Agent productivity+Changes+Integrations
+2026-09-11,Simpler, safer connections for your AI Workforce,Service desk,inferred,Agent productivity+Changes+Integrations
+2026-09-04,See what your AI Coworkers cost per request,AI Workforce,curated,Universal AI Coworker+Platform+Integrations
+2026-09-04,Set up and tune every AI Coworker in one place,AI Workforce,inferred,Universal AI Coworker+Platform+Integrations
+2026-09-04,Bring the AI Workforce to HR service delivery too,Integrations,inferred,Universal AI Coworker+Platform+Integrations
+2026-09-02,Automate people-driven workflows,Automations,inferred,Automations
+2026-08-31,See what a user owns, accesses, and changed,Platform,inferred,Platform
+2026-08-28,Approve or decline without opening a request,AI Workforce,inferred,Universal AI Coworker+Automations
+2026-08-28,Automations that know when files are attached,Automations,inferred,Universal AI Coworker+Automations
+2026-08-23,Manage every device from one asset inventory,Integrations,inferred,Integrations
+2026-08-22,Let ADP drive onboarding and offboarding,Integrations,curated,Integrations
+2026-08-21,Your personal lists now work like the queue,Service desk,inferred,Platform+Integrations+Assets+Agent productivity+Changes
+2026-08-21,Bulk-import records into any custom object,Platform,inferred,Platform+Integrations+Assets+Agent productivity+Changes
+2026-08-21,See and trust every AI integration you add,Integrations,inferred,Platform+Integrations+Assets+Agent productivity+Changes
+2026-08-21,Clone more of what you've already built,Service desk,inferred,Platform+Integrations+Assets+Agent productivity+Changes
+2026-08-20,Give agents the employee view on their requests,Service desk,inferred,Platform+Agent productivity
+2026-08-19,Manage an asset without leaving its page,Service desk,inferred,Assets+Agent productivity
+2026-08-18,Yes, we Kanban!,Service desk,curated,Agent productivity+Platform
+2026-08-17,Coworkers that pause instead of giving up,AI Workforce,inferred,Universal AI Coworker+Platform+Automations
+2026-08-17,Know who a Coworker acted for,AI Workforce,inferred,Universal AI Coworker+Platform+Automations
+2026-08-17,Connect your own systems to a Coworker,AI Workforce,inferred,Universal AI Coworker+Platform+Automations
+2026-08-17,Coworkers that remember what they've done,AI Workforce,curated,Universal AI Coworker+Platform+Automations
+2026-08-17,Put hard rules around every tool call,AI Workforce,curated,Universal AI Coworker+Platform+Automations
+2026-08-14,Monitor and fix syncs without leaving the page,Integrations,inferred,Platform+Integrations
+2026-08-11,Talk to Atom like any other Slack DM,AI Workforce,curated,Universal AI Coworker
+2026-07-30,Self-hosted MCP servers for your AI Workforce,AI Workforce,inferred,Integrations+Universal AI Coworker
+2026-07-24,Scope custom objects to the right workspaces,Platform,inferred,Platform
+2026-07-17,Sort any queue the way you think,Service desk,inferred,Agent productivity+Universal AI Coworker
+2026-07-17,Filter queues by follower, approver, and more,Service desk,inferred,Agent productivity+Universal AI Coworker
+2026-07-17,A cleaner, faster editor on every request,Service desk,inferred,Agent productivity+Universal AI Coworker
+2026-07-16,Control how Atom responds in Slack channels,AI Workforce,inferred,Universal AI Coworker
+2026-07-14,Your whole support conversation, now inside Teams,Integrations,curated,Universal AI Coworker
+2026-07-10,Build one employee profile from every system,Integrations,curated,Platform+Integrations
+2026-07-01,Automate your assets like you do requests,Service desk,inferred,Assets+Automations
+2026-06-23,Everything about a user, on one page,Platform,inferred,Platform
+2026-06-19,Additional single sign-on options for your team,Integrations,inferred,Integrations+Platform
+2026-06-19,Find integrations faster with category browsing,Integrations,inferred,Integrations+Platform
+2026-06-18,Employees can raise their own change requests,Service desk,inferred,Changes+Platform
+2026-06-17,Triage and manage major incidents end-to-end,Service desk,curated,Incidents+Platform
+2026-06-16,Custom Objects to model any data your team works with,Platform,curated,Platform+Automations
+2026-06-12,Ingest Data sources from Notion,Integrations,inferred,Integrations+Agent productivity+Platform
+2026-06-12,New IdPs for IGA: Google Workspace and JumpCloud,Integrations,inferred,Integrations+Agent productivity+Platform
+2026-06-05,Decide which email senders you trust,Platform,inferred,Platform
+2026-06-04,Use the AI Workforce on top of your ServiceNow platform,Integrations,curated,Integrations+Platform+Agent productivity
+2026-05-29,Lock credentials to the endpoints you trust,Platform,inferred,Platform
+2026-05-29,Approvals don't stall when an owner is out,Platform,inferred,Platform
+2026-05-29,User exports now include workspace roles,Platform,inferred,Platform
+2026-05-28,See where conversations flow and where they leak,Analytics,curated,Analytics
+2026-05-27,Use Atomicwork from Claude, Cursor, or any MCP-compatible AI assistant,AI Workforce,curated,Platform+Universal AI Coworker+Agent productivity
+2026-05-22,Connect related work without leaving the request,Platform,inferred,Platform+Integrations+Analytics
+2026-05-22,Sharper access reviews with real usage data,Platform,inferred,Platform+Integrations+Analytics
+2026-05-22,Upgrades to the Analytics views,Analytics,inferred,Platform+Integrations+Analytics
+2026-05-15,Audit logs you can filter, export, and trust,Platform,inferred,Platform+Analytics+Agent productivity+Changes
+2026-05-15,Skip straight to the latest update on changes and problems,Service desk,inferred,Platform+Analytics+Agent productivity+Changes
+2026-05-08,Skip the scroll, jump to the latest update,Service desk,inferred,Platform+Agent productivity+Universal AI Coworker
+2026-05-08,A smarter Atom landing for every user,AI Workforce,inferred,Platform+Agent productivity+Universal AI Coworker
+2026-05-01,New: Upgrading the Atom experience on Teams,AI Workforce,inferred,Platform+Agent productivity+Automations+Universal AI Coworker
+2026-05-01,Set yourself as away, skip the queue,Service desk,inferred,Platform+Agent productivity+Automations+Universal AI Coworker
+2026-05-01,Contextual workflows for smarter automation,Automations,inferred,Platform+Agent productivity+Automations+Universal AI Coworker
+2026-05-01,Every access request, tracked automatically,Service desk,inferred,Platform+Agent productivity+Automations+Universal AI Coworker
+2026-05-01,Sign in with Azure AD via SAML,Service desk,inferred,Platform+Agent productivity+Automations+Universal AI Coworker
+2026-04-24,Same platform, new look,Platform,curated,Analytics+Automations+Universal AI Coworker
+2026-04-24,Build automations by describing them,Automations,curated,Analytics+Automations+Universal AI Coworker
+2026-04-24,Let AI write your workflow code,Automations,inferred,Analytics+Automations+Universal AI Coworker
+2026-04-24,Arrange your dashboard, your way,Analytics,inferred,Analytics+Automations+Universal AI Coworker
+2026-04-24,Spot what matters with treemap charts,Analytics,inferred,Analytics+Automations+Universal AI Coworker
+2026-04-17,Iterate freely, promote when ready,Platform,curated,Platform+Universal AI Coworker
+2026-04-17,Atom listens better now,AI Workforce,inferred,Platform+Universal AI Coworker
+2026-03-27,Go from spreadsheet to dropdowns in one step,Platform,inferred,Platform+Agent productivity
+2026-03-27,Lists that fit the way you work,Service desk,inferred,Platform+Agent productivity
+2026-03-20,Smart prompts that know what you need,Analytics,inferred,Analytics+Integrations+Agent productivity
+2026-03-20,AI-powered Recommendations to boost deflection,Analytics,curated,Analytics+Integrations+Agent productivity
+2026-03-20,New integrations to build better workflows,Integrations,inferred,Analytics+Integrations+Agent productivity
+2026-03-06,Access that expires so you don't have to remember to revoke it,Platform,curated,Platform+Integrations+Automations+Universal AI Coworker
+2026-03-06,New integrations to power your processes,Integrations,inferred,Platform+Integrations+Automations+Universal AI Coworker
+2026-03-06,More workflow muscle for smarter automations,Automations,inferred,Platform+Integrations+Automations+Universal AI Coworker
+2026-03-06,Set up workspaces that match how each team actually works,Platform,inferred,Platform+Integrations+Automations+Universal AI Coworker
+2026-02-27,Know exactly how your service requests are performing,Service desk,inferred,Analytics+Assets+Integrations
+2026-02-27,Import your assets without breaking a sweat,Service desk,inferred,Analytics+Assets+Integrations
+2026-02-27,Get dashboards built around the metrics you actually care about,Analytics,inferred,Analytics+Assets+Integrations
+2026-02-27,Atom now learns smarter from your Slack conversations,Integrations,inferred,Analytics+Assets+Integrations
+2026-02-20,See what's really happening with your changes,Analytics,curated,Incidents+Changes+Analytics
+2026-02-20,No more stale approvals cluttering your queue,Service desk,inferred,Incidents+Changes+Analytics
+2026-02-20,Track incident trends from first response to resolution,Service desk,inferred,Incidents+Changes+Analytics
+2026-02-13,Attach files anywhere,Service desk,inferred,Universal AI Coworker+Platform+Automations+Changes
+2026-02-13,Know the difference between a thank-you and a new issue,Service desk,inferred,Universal AI Coworker+Platform+Automations+Changes
+2026-02-13,Customize the preview when hovering over a user's name,Platform,inferred,Universal AI Coworker+Platform+Automations+Changes
+2026-02-13,More power in your workflow toolkit,Service desk,inferred,Universal AI Coworker+Platform+Automations+Changes
+2026-02-06,Bring Atom's intelligence to your email channel,AI Workforce,curated,Universal AI Coworker+Platform+Changes
+2026-02-06,Find the right requests faster with dedicated views,Service desk,inferred,Universal AI Coworker+Platform+Changes
+2026-01-30,Speak to Atom in your language,AI Workforce,curated,Universal AI Coworker
+2026-01-30,Atom, without the @,AI Workforce,inferred,Universal AI Coworker
+2026-01-30,Smarter user access with domain-based controls,AI Workforce,inferred,Universal AI Coworker
+2026-01-30,See what's driving your Insights,AI Workforce,inferred,Universal AI Coworker
+2026-01-16,Custom domains for your Atomicwork portal,Platform,curated,Integrations+Platform
+2026-01-16,Turn Rapid7 investigations into action,Integrations,inferred,Integrations+Platform
+2026-01-02,New integrations to power your workflows,Automations,inferred,Integrations+Automations
+2026-01-02,Determine approvers at runtime,Integrations,inferred,Integrations+Automations
+2026-01-02,Align workflows with specific dates and milestones,Automations,inferred,Integrations+Automations

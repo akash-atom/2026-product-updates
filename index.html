@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2026 Release Index · Atomicwork</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Prototype shell. In Webflow the site nav/footer come from the site; keep the data-ri hooks. -->
+  <main class="ri">
+    <section class="ri-hero">
+      <div class="ri-wrap">
+        <div class="ri-hero__top">
+          <div>
+            <p class="ri-eyebrow">Release index · 2026</p>
+            <h1 class="ri-h1" data-ri="title">143 releases. One every 2.4 days.</h1>
+          </div>
+          <p class="ri-lede">Every release is a square on the heatmap. Below, our highlights of the year: filter by quarter or product area, or click any lit square to jump to it.</p>
+        </div>
+
+        <div class="ri-hm" data-ri="heatmap">
+          <p class="ri-hm__status" data-ri="status" aria-live="off"></p>
+          <div class="ri-hm__legend" aria-hidden="true">
+            Fewer <i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i> More
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ri-wrap ri-index" aria-label="Release highlights">
+      <div class="ri-toolbar">
+        <div class="ri-seg" role="group" aria-label="Quarter">
+          <button type="button" data-ri="q" data-q="0" aria-pressed="true">All</button>
+          <button type="button" data-ri="q" data-q="1" aria-pressed="false">Q1</button>
+          <button type="button" data-ri="q" data-q="2" aria-pressed="false">Q2</button>
+          <button type="button" data-ri="q" data-q="3" aria-pressed="false">Q3</button>
+          <button type="button" data-ri="q" data-q="4" aria-pressed="false">Q4</button>
+        </div>
+        <select class="ri-select" data-ri="area" aria-label="Product area">
+          <option value="">All product areas</option>
+        </select>
+        <p class="ri-count" data-ri="count" aria-live="polite"></p>
+        <label class="ri-search">
+          <span class="ri-sr">Search releases</span>
+          <input type="search" data-ri="search" placeholder="Search releases" autocomplete="off">
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+      </div>
+
+      <div class="ri-grid" data-ri="list"></div>
+      <p class="ri-empty" data-ri="empty" hidden>Nothing matches that filter. Try clearing the search.</p>
+      <div class="ri-more"><button type="button" class="ri-btn" data-ri="more">Show more</button></div>
+    </section>
+
+    <section class="ri-cta">
+      <div class="ri-wrap ri-cta__in">
+        <h2>Want the 2026 highlights in 30 minutes?</h2>
+        <a class="ri-btn ri-btn--light" href="#">Request demo</a>
+      </div>
+    </section>
+  </main>
+  <script src="script.js" data-assets="assets/"></script>
+</body>
+</html>
