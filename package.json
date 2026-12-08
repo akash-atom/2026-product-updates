@@ -1,6 +1,6 @@
 {
   "name": "@aw-webflow/2026-product-updates",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "",
   "scripts": {
     "start": "parcel script.js",
@@ -9,5 +9,8 @@
   "license": "ISC",
   "devDependencies": {
     "parcel": "^2.16.4"
-  }
+  },
+  "files": [
+    "script.js"
+  ]
 }
