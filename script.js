@@ -51,6 +51,38 @@
     progress();
   }
 
+  // "In the flow" video carousel (Swiper; its CSS isn't loaded, the r26-reel classes carry the layout). Cards hold
+  // native Webflow Video embeds: a video someone played is reloaded (which stops it) once another slide is chosen.
+  function initReel() {
+    var root = $('[data-r26="reel"]');
+    if (!root || typeof Swiper === "undefined") return;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var sw = new Swiper(root, {
+      wrapperClass: "r26-reel-wrapper",
+      slideClass: "r26-reel-slide",
+      slidesPerView: "auto",
+      spaceBetween: 24,
+      breakpoints: { 0: { spaceBetween: 16 }, 768: { spaceBetween: 24 } },
+      speed: reduce ? 0 : 500,
+      grabCursor: true,
+      navigation: { nextEl: '[data-r26="flow-next"]', prevEl: '[data-r26="flow-prev"]', disabledClass: "is-disabled" }
+    });
+    // Clicking into a cross-origin iframe blurs the window and leaves it as the active element.
+    window.addEventListener("blur", function () {
+      var f = document.activeElement;
+      if (f && f.tagName === "IFRAME" && root.contains(f)) f.setAttribute("data-played", "");
+    });
+    sw.on("slideChange", function () {
+      var active = sw.slides[sw.activeIndex];
+      var played = root.querySelectorAll("iframe[data-played]");
+      for (var i = 0; i < played.length; i++) {
+        if (active.contains(played[i])) continue;
+        played[i].removeAttribute("data-played");
+        played[i].src = played[i].src;
+      }
+    });
+  }
+
   /* Release dates and titles from the 2026 Releases CMS collection (heatmap only). */
   var RELEASES = {
     "2026-01-02": ["New integrations to power your workflows","Determine approvers at runtime","Align workflows with specific dates and milestones"],
@@ -189,10 +221,8 @@
         c.setAttribute("aria-label", MONTHS[day.getMonth()] + " " + day.getDate() + ": " + list.length + (list.length === 1 ? " release" : " releases"));
         c.style.cursor = "pointer";
       }
-      if (!reduce) {
-        c.style.opacity = "0";
-        c.style.transition = "opacity .3s ease " + Math.min(col * 12, 600) + "ms";
-      }
+      if (!reduce) c.style.opacity = "0";
+      c.setAttribute("data-col", col);
       // The first Monday of a month names its column.
       if (day.getDay() === 1 && monthCols[day.getMonth()] === undefined) monthCols[day.getMonth()] = col;
       grid.appendChild(c);
@@ -239,7 +269,10 @@
 
     host.appendChild(wrap);
 
-    function fill() { cells.forEach(function (c) { c.style.opacity = "1"; }); }
+    function fill() {
+      if (!window.gsap) { cells.forEach(function (c) { c.style.opacity = "1"; }); return; }
+      gsap.to(cells, { opacity: 1, duration: 0.3, ease: "power1.out", delay: function (n, el) { return Math.min(el.getAttribute("data-col") * 12, 600) / 1000; } });
+    }
     if (reduce || !("IntersectionObserver" in window)) fill();
     else {
       var io = new IntersectionObserver(function (entries) {
@@ -249,7 +282,344 @@
     }
   }
 
-  function init() { initHeatmap(); initCarousel(); }
+  // By-area accordion: one open item per list. Footer CSS sets the resting states; GSAP animates between them.
+  function initAccordion() {
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var animate = window.gsap && !reduce;
+
+    function setOpen(item, open) {
+      var head = item.querySelector(".r26-acc-head");
+      var body = item.querySelector(".r26-acc-body");
+      var icon = item.querySelector(".r26-acc-icon");
+      var title = item.querySelector(".r26-acc-title");
+      head.setAttribute("aria-expanded", open ? "true" : "false");
+      if (!animate) { item.classList.toggle("is-open", open); return; }
+      // Keep the closing body visible inline until its tween ends; CSS would hide it at once.
+      if (!open) gsap.set(body, { display: "flex" });
+      item.classList.toggle("is-open", open);
+      // The class has already switched, so tween from explicit start values rather than computed ones.
+      var shut = { height: 0, marginTop: 0, opacity: 0, overflow: "hidden" };
+      var shown = { height: body.offsetHeight, marginTop: 12, opacity: 1, overflow: "hidden" };
+      gsap.fromTo(body, open ? shut : shown, {
+        height: open ? "auto" : 0, marginTop: open ? 12 : 0, opacity: open ? 1 : 0,
+        duration: open ? 0.45 : 0.35, ease: open ? "power2.out" : "power2.inOut", overwrite: true, clearProps: "all"
+      });
+      // The chevron SVG strokes with currentColor, so tweening the icon's color recolours it.
+      gsap.fromTo(icon, { rotation: open ? 0 : 45, color: open ? "#71717a" : "#18181b" },
+        { rotation: open ? 45 : 0, color: open ? "#18181b" : "#71717a", duration: 0.35, ease: "power2.out", overwrite: true });
+      gsap.fromTo(title, { color: open ? "#71717a" : "#18181b" }, { color: open ? "#18181b" : "#71717a", duration: 0.3, ease: "power1.out", overwrite: true, clearProps: "color" });
+    }
+
+    // Each area's image box holds one .r26-area-screen per accordion item, in item order; show the open item's one.
+    function showShot(item, fade) {
+      var panel = item.closest(".r26-area-panel");
+      var stage = panel && panel.querySelector(".r26-area-stage");
+      if (!stage) return;
+      var shots = stage.querySelectorAll(".r26-area-screen");
+      var next = shots[Array.prototype.indexOf.call(item.parentNode.querySelectorAll(".r26-acc-item"), item)];
+      if (!next) return; // fewer shots than items: keep the current one
+      var display = next.tagName === "IMG" ? "block" : "flex";
+      var prev = null;
+      for (var i = 0; i < shots.length; i++) {
+        if (shots[i] !== next && getComputedStyle(shots[i]).display !== "none") prev = shots[i];
+      }
+      if (!prev) { gsap.set(next, { display: display, opacity: 1 }); return; }
+      if (!fade) { gsap.set(prev, { display: "none" }); gsap.set(next, { display: display, opacity: 1 }); return; }
+      gsap.killTweensOf(shots);
+      for (var j = 0; j < shots.length; j++) if (shots[j] !== prev) gsap.set(shots[j], { display: "none" });
+      gsap.timeline()
+        .to(prev, { opacity: 0, duration: 0.2, ease: "power1.in" })
+        .set(prev, { display: "none" })
+        .set(next, { display: display, opacity: 0 })
+        .to(next, { opacity: 1, duration: 0.35, ease: "power2.out" });
+    }
+
+    function toggle(head) {
+      var item = head.parentNode;
+      if (item.classList.contains("is-open")) return;
+      var open = item.parentNode.querySelector(".r26-acc-item.is-open");
+      if (open) setOpen(open, false);
+      setOpen(item, true);
+      showShot(item, animate);
+    }
+    var current = document.querySelectorAll(".r26-acc-item.is-open");
+    for (var k = 0; k < current.length; k++) showShot(current[k], false);
+    document.addEventListener("click", function (e) {
+      var head = e.target.closest && e.target.closest(".r26-acc-head");
+      if (head) toggle(head);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var head = e.target.closest && e.target.closest(".r26-acc-head");
+      if (!head) return;
+      e.preventDefault();
+      toggle(head);
+    });
+  }
+
+  // Ticket log coworker cards (native Webflow tabs, .r26-cow links). While #ticket-log is on screen the current card's
+  // .r26-cow-bar fills over 11s, then the next card is clicked so Webflow switches the pane. Choosing a card restarts
+  // the bar and staggers in that pane's steps.
+  function initCoworkers() {
+    var section = $("#ticket-log");
+    var cards = document.querySelectorAll(".r26-cow");
+    if (!section || !cards.length) return;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var bars = section.querySelectorAll(".r26-cow-bar");
+    var tween = null, inView = false;
+
+    function start(card, reveal) {
+      var i = Array.prototype.indexOf.call(cards, card);
+      if (tween) tween.kill();
+      gsap.set(bars, { scaleX: 0 });
+      if (reveal) {
+        var pane = section.querySelectorAll(".w-tab-pane")[i];
+        var steps = pane ? pane.querySelectorAll(".r26-step") : [];
+        if (steps.length) gsap.fromTo(steps, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out", stagger: 0.06, overwrite: true });
+      }
+      var row = card.parentNode; // a swipe row on phones: bring the current card into view
+      if (row.scrollWidth > row.clientWidth) gsap.to(row, { scrollLeft: row.scrollLeft + card.getBoundingClientRect().left - row.getBoundingClientRect().left, duration: 0.5, ease: "power2.out" });
+      var bar = card.querySelector(".r26-cow-bar");
+      if (!bar) return;
+      tween = gsap.to(bar, { scaleX: 1, duration: 11, ease: "none", paused: !inView,
+        onComplete: function () {
+          var had = document.activeElement, next = cards[(i + 1) % cards.length];
+          next.click();
+          // Webflow focuses the clicked tab; an auto-advance shouldn't steal focus unless it was already on a card
+          if (!(had && had.classList && had.classList.contains("r26-cow"))) next.blur();
+        } });
+    }
+
+    for (var c = 0; c < cards.length; c++) {
+      cards[c].addEventListener("click", function () { if (!reduce) start(this, true); });
+      if (reduce) continue;
+      cards[c].addEventListener("mouseenter", function () { gsap.to(this, { y: -2, duration: 0.25, ease: "power2.out", overwrite: true }); });
+      cards[c].addEventListener("mouseleave", function () { gsap.to(this, { y: 0, duration: 0.3, ease: "power2.out", overwrite: true }); });
+    }
+    if (reduce || !("IntersectionObserver" in window)) return;
+    start(section.querySelector(".r26-cow.w--current") || cards[0], false);
+    new IntersectionObserver(function (entries) {
+      inView = entries[0].isIntersecting;
+      if (tween) inView ? tween.play() : tween.pause();
+    }, { threshold: 0.35 }).observe(section);
+  }
+
+  // "Your stack" logo tiles: drift against the pointer, rise with scroll, bob gently. Runs only while the hero is on screen.
+  function initFloats() {
+    var floats = document.querySelectorAll('[data-r26="float"]');
+    if (!floats.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var hero = floats[0].parentNode, mx = 0, cmx = 0, on = false;
+    window.addEventListener("pointermove", function (e) { mx = e.clientX / window.innerWidth - 0.5; });
+    function tick() {
+      var s = hero.getBoundingClientRect().top / window.innerHeight, t = Date.now();
+      cmx += (mx - cmx) * 0.06;
+      for (var i = 0; i < floats.length; i++) {
+        var d = (i % 3 + 1) * 0.6, r = (i * 53) % 13 - 6;
+        gsap.set(floats[i], { x: cmx * -36 * d, y: s * 110 * d + Math.sin(t / 1400 + i) * 7, rotation: r + s * 16 * d });
+      }
+    }
+    if (!("IntersectionObserver" in window)) return;
+    new IntersectionObserver(function (entries) {
+      var vis = entries[0].isIntersecting;
+      if (vis === on) return;
+      on = vis;
+      if (on) gsap.ticker.add(tick); else gsap.ticker.remove(tick);
+    }).observe(hero);
+  }
+
+  // Stacked folders: each child of [data-r26=cards] (the hero's ScrollTrigger pin-spacer stands in for the hero) sticks
+  // once scrolled through, and the next one slides over it. Top and z-index depend on each card's live height, so they
+  // are inline styles; without JS the sections simply flow. The wrapper ends at the thank-you fold, so the stack
+  // releases before the footer.
+  var layoutStack = function () {};
+  var hookStack = function () {};
+  function initStack() {
+    var wrap = document.querySelector('[data-r26="cards"]');
+    if (!wrap) return;
+    var nav = document.querySelector(".nav_latest");
+    var cards = wrap.children;
+
+    layoutStack = function () {
+      var vh = window.innerHeight;
+      var navH = nav && window.getComputedStyle(nav).position === "sticky" ? nav.offsetHeight : 0;
+      for (var i = 0; i < cards.length; i++) {
+        var c = cards[i];
+        var tab = c.querySelector(".r26-stab");
+        // Short cards stop below the nav with their tab showing; tall ones stick once their bottom reaches the viewport's.
+        c.style.setProperty("position", "sticky", "important");
+        c.style.top = Math.min(navH + (tab ? tab.offsetHeight : 0), vh - c.offsetHeight) + "px";
+        c.style.zIndex = i + 1;
+      }
+    };
+    // ScrollTrigger must measure the hero pin with nothing stuck, so step out of the way during its refresh.
+    function clear() {
+      for (var i = 0; i < cards.length; i++) {
+        cards[i].style.removeProperty("position");
+        cards[i].style.top = "";
+      }
+    }
+    var hooked = false;
+    hookStack = function () {
+      if (hooked || !window.ScrollTrigger) return;
+      hooked = true;
+      ScrollTrigger.addEventListener("refreshInit", clear);
+      ScrollTrigger.addEventListener("refresh", layoutStack);
+    };
+
+    layoutStack();
+    hookStack();
+    window.addEventListener("resize", layoutStack);
+    window.addEventListener("load", layoutStack);
+    // Accordions, tab switches and late images change card heights.
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function () { layoutStack(); });
+      for (var i = 0; i < cards.length; i++) ro.observe(cards[i]);
+    }
+  }
+
+  // Hero (#hero): "11" counts up, and from tablet up the hero pins while the month timeline scrolls sideways.
+  function initHero() {
+    var hero = document.querySelector('[data-r26="hero"]');
+    if (!hero || !window.gsap) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var count = hero.querySelector('[data-r26="count"]');
+    if (count) {
+      var n = { v: 0 };
+      count.textContent = "0";
+      gsap.to(n, { v: +count.getAttribute("data-to"), duration: 1.4, delay: 0.35, ease: "power3.out",
+        onUpdate: function () { count.textContent = Math.round(n.v); } });
+    }
+    var track = hero.querySelector('[data-r26="track"]');
+    if (!track) return;
+    var withST = window.ScrollTrigger ? function (cb) { cb(); } : function (cb) { loadScript("https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js", cb); };
+    withST(function () {
+      if (!window.ScrollTrigger) return;
+      gsap.registerPlugin(ScrollTrigger);
+      // How far the track overflows the viewport's right edge.
+      function dist() { return Math.max(0, track.scrollWidth - (window.innerWidth - track.parentNode.getBoundingClientRect().left)); }
+      // Below 768px the timeline is a native horizontal scroller (set in Webflow), so no pin.
+      gsap.matchMedia().add("(min-width: 768px)", function () {
+        // initStack made the hero sticky; the pin-spacer is its card now, and a leftover sticky top shifts the pin down.
+        hero.style.removeProperty("position");
+        hero.style.top = "";
+        // Fill the screen below the banner and nav exactly (the banner isn't always there), so every folder tab shows.
+        var inner = hero.querySelector(".r26-hero2-in");
+        var wrap = hero.closest('[data-r26="cards"]');
+        function fit() {
+          if (inner && wrap) inner.style.minHeight = Math.max(0, window.innerHeight - (wrap.getBoundingClientRect().top + window.pageYOffset)) + "px";
+        }
+        fit();
+        ScrollTrigger.addEventListener("refreshInit", fit);
+        gsap.to(track, { x: function () { return -dist(); }, ease: "none",
+          scrollTrigger: { trigger: hero, start: "clamp(bottom bottom)", end: function () { return "+=" + dist() * 1.2; },
+            pin: true, scrub: 0.6, invalidateOnRefresh: true } });
+        return function () {
+          ScrollTrigger.removeEventListener("refreshInit", fit);
+          if (inner) inner.style.minHeight = "";
+        };
+      });
+      // The pin wraps the hero in a pin-spacer, which becomes the hero's card in the stack.
+      hookStack();
+      layoutStack();
+    });
+  }
+
+  // Hero folder tabs ([data-r26=tab] links): GSAP-tweened scroll to the section, landing below the sticky nav.
+  function initTabs() {
+    if (!document.querySelector('[data-r26="tab"]')) return;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var root = document.documentElement;
+    var tween = null;
+
+    function stop() {
+      if (!tween) return;
+      tween.kill();
+      tween = null;
+      root.style.scrollBehavior = "";
+    }
+    // The visitor scrolling takes over from the tween instead of fighting it.
+    var stops = ["wheel", "touchstart", "keydown"];
+    for (var i = 0; i < stops.length; i++) window.addEventListener(stops[i], stop, { passive: true });
+
+    function navOffset() {
+      var nav = document.querySelector(".nav_latest");
+      return nav && window.getComputedStyle(nav).position === "sticky" ? nav.offsetHeight : 0;
+    }
+    // Where a section sits in the page flow. A stuck card's own rect reports where it is stuck, so cards in the
+    // stack are measured from the wrapper plus the heights of the cards before them.
+    function flowTop(el) {
+      var wrap = el.parentNode;
+      if (!wrap || !wrap.getAttribute || wrap.getAttribute("data-r26") !== "cards") return el.getBoundingClientRect().top + window.pageYOffset;
+      var y = wrap.getBoundingClientRect().top + window.pageYOffset;
+      for (var c = wrap.firstElementChild; c && c !== el; c = c.nextElementSibling) y += c.offsetHeight;
+      return y;
+    }
+    // Land with the section's own folder tab (.r26-stab, which sits above its top edge) in view.
+    function targetY(el) {
+      var tab = el.querySelector(".r26-stab");
+      var lift = tab ? tab.offsetHeight : 0;
+      return Math.max(0, Math.round(flowTop(el) - navOffset() - lift));
+    }
+
+    function go(el, settle) {
+      stop();
+      var y = targetY(el);
+      var from = window.pageYOffset;
+      if (reduce || !window.gsap) { window.scrollTo(0, y); return; }
+      var s = { y: from };
+      // Per-frame scrollTo must not be smoothed again by a CSS scroll-behavior.
+      root.style.scrollBehavior = "auto";
+      tween = gsap.to(s, {
+        y: y,
+        duration: settle ? 0.4 : Math.min(1.6, Math.max(0.7, Math.abs(y - from) / 2500)),
+        ease: settle ? "power2.out" : "power3.inOut",
+        onUpdate: function () { window.scrollTo(0, s.y); },
+        onComplete: function () {
+          tween = null;
+          root.style.scrollBehavior = "";
+          // Lazy images or the hero pin can move the target mid-scroll; glide the rest of the way once.
+          if (!settle && Math.abs(targetY(el) - window.pageYOffset) > 2) go(el, true);
+        }
+      });
+    }
+
+    // Capture phase, so Webflow's own anchor scrolling never runs for these links.
+    window.addEventListener("click", function (e) {
+      var tab = e.target.closest && e.target.closest('[data-r26="tab"]');
+      if (!tab) return;
+      var hash = tab.getAttribute("href");
+      var el = hash && hash.charAt(0) === "#" && document.getElementById(hash.slice(1));
+      if (!el) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (window.history.replaceState) window.history.replaceState(null, "", hash);
+      if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+      el.focus({ preventScroll: true });
+      go(el, false);
+    }, true);
+
+    if (!window.gsap || reduce) return;
+    var tabs = document.querySelectorAll('[data-r26="tab"]');
+    for (var t = 0; t < tabs.length; t++) {
+      tabs[t].addEventListener("mouseenter", function () { gsap.to(this, { y: -3, color: "#18181b", duration: 0.25, ease: "power2.out", overwrite: true }); });
+      tabs[t].addEventListener("mouseleave", function () { gsap.to(this, { y: 0, color: "#52525b", duration: 0.3, ease: "power2.out", overwrite: true }); });
+    }
+  }
+
+  function loadScript(src, cb) {
+    var s = document.createElement("script");
+    s.src = src;
+    s.onload = s.onerror = cb;
+    document.head.appendChild(s);
+  }
+
+  // Use the page's GSAP if Webflow already loaded it, otherwise fetch it; start either way.
+  function withGsap(cb) {
+    if (window.gsap) return cb();
+    loadScript("https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js", cb);
+  }
+
+  function init() { initCarousel(); initReel(); withGsap(function () { initHeatmap(); initAccordion(); initCoworkers(); initFloats(); initStack(); initHero(); initTabs(); }); }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
