@@ -427,6 +427,71 @@
     }).observe(hero);
   }
 
+  // Thank-you fold (#thank-you): [data-r26=ty] is 300vh with a sticky stage. As the visitor scrolls through it the team
+  // photos go from a pile to spread around the copy, and the background and copy fade in; once spread they drift
+  // against the pointer. Card sizes and positions depend on the viewport, so they are inline styles. Under reduced
+  // motion the spread layout shows straight away.
+  function initThanks() {
+    var ty = document.querySelector('[data-r26="ty"]');
+    if (!ty) return;
+    var box = ty.querySelector('[data-r26="ty-cards"]'), copy = ty.querySelector('[data-r26="ty-copy"]');
+    var bg = ty.querySelector('[data-r26="ty-bg"]'), hint = ty.querySelector('[data-r26="ty-hint"]');
+    var els = ty.querySelectorAll('[data-r26="ty-card"]');
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Per card, from the design reference: [pile x (vw), pile y (vh), pile rotation, spread x (vw), spread y (vh), width (vw)].
+    var D = [[-6,-6,-16,-40,-30,14],[8,-7,14,-21,-35,12],[-9,2,-5,-2,-37,11.5],[3,-5,-3,17,-34,11],[10,3,7,38,-29,14],[-5,6,6,-38,2,13],
+             [6,8,-8,42,1,11],[-10,8,4,-37,32,15],[11,-2,-10,-17,36,12.5],[-2,9,3,2,37,13],[5,4,-6,21,35,12],[0,0,2,39,30,14.5]];
+    // Phones: spread into three columns above and below the copy.
+    var M = [[-32,-37.5],[0,-37.5],[32,-37.5],[-32,-25.5],[0,-25.5],[32,-25.5],[-32,25.5],[0,25.5],[32,25.5],[-32,37.5],[0,37.5],[32,37.5]];
+    var n = Math.min(els.length, D.length), S = [], small = false, raw = -1, last = "", px = 0, py = 0, sx = 0, sy = 0, on = false;
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+    function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function measure() {
+      var vw = window.innerWidth / 100, vh = box.clientHeight / 100;
+      small = window.innerWidth <= 767 || window.matchMedia("(pointer: coarse)").matches;
+      for (var i = 0; i < n; i++) {
+        var d = D[i], ar = parseFloat(els[i].getAttribute("data-ar")) || 1.33;
+        var w = Math.round(small ? 30 * vw : Math.min(d[5] * 1.3, Math.sqrt(d[5] * d[5] * ar)) * vw), h = Math.round(small ? w * 0.74 : w / ar);
+        gsap.set(els[i], { width: w, height: h, marginLeft: -w / 2, marginTop: -h / 2, zIndex: i + 1 });
+        S[i] = { sx: (small ? d[0] * 0.6 : d[0]) * vw, sy: (small ? d[1] * 0.6 : d[1]) * vh, ex: (small ? M[i][0] : d[3]) * vw,
+                 ey: (small ? M[i][1] : d[4]) * vh, rot: d[2], depth: 0.55 + i / (n - 1) * 0.75 };
+      }
+      raw = -1; last = "";
+    }
+    function frame() {
+      var H = window.innerHeight, r = ty.getBoundingClientRect(), target = clamp(-r.top / (r.height - H), 0, 1);
+      raw = raw < 0 ? target : raw + (target - raw) * 0.16; // soften jumpy wheel and trackpad input
+      if (Math.abs(target - raw) < 0.0004) raw = target;
+      var p = reduce ? 1 : ease(clamp((raw - 0.1) / 0.62, 0, 1));
+      var co = reduce ? 1 : clamp((raw - 0.32) / 0.3, 0, 1), bo = clamp((p - 0.55) / 0.45, 0, 1);
+      var live = p > 0.98 && !small && !reduce;
+      sx += ((live ? px : 0) - sx) * 0.08; sy += ((live ? py : 0) - sy) * 0.08;
+      var key = raw.toFixed(4) + "|" + sx.toFixed(3) + "|" + sy.toFixed(3);
+      if (key === last) return; // nothing moved
+      last = key;
+      gsap.set(bg, { opacity: bo });
+      gsap.set(copy, { opacity: co, scale: 0.9 + 0.1 * co, zIndex: co > 0.6 ? 3 : 1, pointerEvents: co > 0.6 ? "auto" : "none" });
+      if (hint) gsap.set(hint, { opacity: reduce ? 0 : 1 - clamp(raw / 0.1, 0, 1) });
+      var sc = small ? 1 : 0.85 + 0.15 * p, vw = window.innerWidth / 100, vh = box.clientHeight / 100;
+      for (var i = 0; i < n; i++) {
+        var c = S[i];
+        gsap.set(els[i], { x: c.sx + (c.ex - c.sx) * p - sx * 2.6 * c.depth * vw, y: c.sy + (c.ey - c.sy) * p - sy * 2.2 * c.depth * vh,
+                           rotation: c.rot * (1 - p), scale: sc });
+      }
+    }
+    measure();
+    frame();
+    window.addEventListener("resize", function () { measure(); frame(); });
+    if (reduce || !("IntersectionObserver" in window)) return;
+    window.addEventListener("pointermove", function (e) { px = e.clientX / window.innerWidth * 2 - 1; py = e.clientY / window.innerHeight * 2 - 1; });
+    new IntersectionObserver(function (entries) {
+      var vis = entries[0].isIntersecting;
+      if (vis === on) return;
+      on = vis;
+      if (on) gsap.ticker.add(frame); else gsap.ticker.remove(frame);
+    }).observe(ty);
+  }
+
   // Stacked folders: each child of [data-r26=cards] (the hero's ScrollTrigger pin-spacer stands in for the hero) sticks
   // once scrolled through, and the next one slides over it. Top and z-index depend on each card's live height, so they
   // are inline styles; without JS the sections simply flow. The wrapper ends at the thank-you fold, so the stack
@@ -619,7 +684,7 @@
     loadScript("https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js", cb);
   }
 
-  function init() { initCarousel(); initReel(); withGsap(function () { initHeatmap(); initAccordion(); initCoworkers(); initFloats(); initStack(); initHero(); initTabs(); }); }
+  function init() { initCarousel(); initReel(); withGsap(function () { initHeatmap(); initAccordion(); initCoworkers(); initFloats(); initThanks(); initStack(); initHero(); initTabs(); }); }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
