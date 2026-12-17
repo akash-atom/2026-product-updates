@@ -348,12 +348,21 @@
 
     function toggle(head) {
       var item = head.parentNode;
-      if (item.classList.contains("is-open")) return;
+      if (item.classList.contains("is-open")) { setOpen(item, false); return; } // the x closes it
       var open = item.parentNode.querySelector(".r26-acc-item.is-open");
       if (open) setOpen(open, false);
       place(item);
       setOpen(item, true);
       showShot(item, animate);
+    }
+    // Only one open item per list: a copied item can carry is-open from the one it was copied from.
+    var lists = document.querySelectorAll(".r26-acc-list");
+    for (var l = 0; l < lists.length; l++) {
+      var opened = lists[l].querySelectorAll(".r26-acc-item.is-open");
+      for (var o = 1; o < opened.length; o++) {
+        opened[o].classList.remove("is-open");
+        opened[o].querySelector(".r26-acc-head").setAttribute("aria-expanded", "false");
+      }
     }
     var current = document.querySelectorAll(".r26-acc-item.is-open");
     function placeAll() {
