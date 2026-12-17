@@ -465,28 +465,34 @@
     if (!ty) return;
     var box = ty.querySelector('[data-r26="ty-cards"]'), copy = ty.querySelector('[data-r26="ty-copy"]');
     var bg = ty.querySelector('[data-r26="ty-bg"]'), hint = ty.querySelector('[data-r26="ty-hint"]');
+    var start = ty.querySelector('[data-r26="ty-start"]');
     var els = ty.querySelectorAll('[data-r26="ty-card"]');
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Per card, from the Figma spread (node 19195:4014, 1440x836, measured from the centre):
-    // [pile x (vw), pile y (vh), pile rotation, spread x (vw), spread y (vh), width (vw)].
-    var D = [[-6,-6,-16,-39,-30,12.3],[8,-7,14,22.4,33,12.3],[-9,2,-5,-1,-36,13.9],[3,-5,-3,16,-33,9.6],[10,3,7,36,-30,14.3],[-5,6,6,-37,-4,14.1],
-             [6,8,-8,-31,15,8.1],[-10,8,4,-39.3,33,13.4],[11,-2,-10,-23.6,37,13.6],[-2,9,3,-8.2,34,12.9],[5,4,-6,31,15,11.3],[0,0,2,6.7,38,12.7],
-             [-7,-3,9,36,-4,18],[7,-8,-12,-20,-35,15.6],[2,6,-4,38.9,36,14.3]];
+    // [spread x (vw), spread y (vh), width (vw)].
+    var D = [[-39,-30,12.3],[22.4,33,12.3],[-1,-36,13.9],[16,-33,9.6],[36,-30,14.3],[-37,-4,14.1],
+             [-31,15,8.1],[-39.3,33,13.4],[-23.6,37,13.6],[-8.2,34,12.9],[31,15,11.3],[6.7,38,12.7],
+             [36,-4,18],[-20,-35,15.6],[38.9,36,14.3]];
+    // The starting pile, from Figma node 19116:7131 (1440 wide, px from the centre): [x, y, rotation, width].
+    var P = [[-86,-50,-16,150],[115,-59,14,151],[-130,17,-5,170],[43,-42,-3,118],[144,25,7,175],[-72,50,6,172],[86,67,-8,99],[-144,67,4,164],
+             [158,-17,-10,167],[-29,75,3,158],[72,33,-6,138],[-43,-25,9,155],[0,0,0,246],[101,50,-12,191],[-101,-33,-7,175]];
+    var TOP = 12; // card 13 (Fusion '26) sits on top of the pile
     // Phones: the first 12 spread into three columns above and below the copy; the rest are hidden.
     var M = [[-32,-37.5],[0,-37.5],[32,-37.5],[-32,-25.5],[0,-25.5],[32,-25.5],[-32,25.5],[0,25.5],[32,25.5],[-32,37.5],[0,37.5],[32,37.5]];
-    var n = Math.min(els.length, D.length), S = [], small = false, raw = -1, last = "", px = 0, py = 0, sx = 0, sy = 0, on = false;
+    var n = Math.min(els.length, D.length), S = [], small = false, raw = -1, last = "", px = 0, py = 0, sx = 0, sy = 0, on = false, k = 1;
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
     function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
     function measure() {
       var vw = window.innerWidth / 100, vh = box.clientHeight / 100;
       var f = Math.min(1, vh / vw * 1440 / 836); // shrink cards on screens shorter than the 1440x836 design, so they don't overlap
       small = window.innerWidth <= 767 || window.matchMedia("(pointer: coarse)").matches;
+      k = small ? window.innerWidth / 533 : f * window.innerWidth / 1440; // Figma px -> screen px for the pile
       for (var i = 0; i < n; i++) {
-        var d = D[i], ar = parseFloat(els[i].getAttribute("data-ar")) || 1.33;
-        var w = Math.round((small ? 30 : d[5] * f) * vw), h = Math.round(small ? w * 0.74 : w / ar), m = M[i] || M[0];
-        gsap.set(els[i], { width: w, height: h, marginLeft: -w / 2, marginTop: -h / 2, zIndex: i + 1, autoAlpha: small && !M[i] ? 0 : 1 });
-        S[i] = { sx: (small ? d[0] * 0.6 : d[0]) * vw, sy: (small ? d[1] * 0.6 : d[1]) * vh, ex: (small ? m[0] : d[3]) * vw,
-                 ey: (small ? m[1] : d[4]) * vh, rot: d[2], depth: 0.55 + i / (n - 1) * 0.75 };
+        var d = D[i], q = P[i], ar = parseFloat(els[i].getAttribute("data-ar")) || 1.33;
+        var w = Math.round((small ? 30 : d[2] * f) * vw), h = Math.round(small ? w * 0.74 : w / ar), m = M[i] || M[0];
+        gsap.set(els[i], { width: w, height: h, marginLeft: -w / 2, marginTop: -h / 2, zIndex: i === TOP ? n + 1 : i + 1, autoAlpha: small && !M[i] ? 0 : 1 });
+        S[i] = { sx: q[0] * k, sy: q[1] * k, ex: (small ? m[0] : d[0]) * vw, ey: (small ? m[1] : d[1]) * vh, rot: q[2],
+                 ps: small ? 1 : q[3] * k / w, depth: 0.55 + i / (n - 1) * 0.75 };
       }
       raw = -1; last = "";
     }
@@ -504,11 +510,12 @@
       gsap.set(bg, { opacity: bo });
       gsap.set(copy, { opacity: co, scale: 0.9 + 0.1 * co, zIndex: co > 0.6 ? 3 : 1, pointerEvents: co > 0.6 ? "auto" : "none" });
       if (hint) gsap.set(hint, { opacity: reduce ? 0 : 1 - clamp(raw / 0.1, 0, 1) });
-      var sc = small ? 1 : 0.85 + 0.15 * p, vw = window.innerWidth / 100, vh = box.clientHeight / 100;
+      if (start) { var so = reduce ? 0 : 1 - clamp(raw / 0.12, 0, 1); gsap.set(start, { y: -164 * k - 24 * (1 - so), autoAlpha: so }); }
+      var vw = window.innerWidth / 100, vh = box.clientHeight / 100;
       for (var i = 0; i < n; i++) {
         var c = S[i];
         gsap.set(els[i], { x: c.sx + (c.ex - c.sx) * p - sx * 2.6 * c.depth * vw, y: c.sy + (c.ey - c.sy) * p - sy * 2.2 * c.depth * vh,
-                           rotation: c.rot * (1 - p), scale: sc });
+                           rotation: c.rot * (1 - p), scale: c.ps + (1 - c.ps) * p });
       }
     }
     measure();
