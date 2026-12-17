@@ -334,16 +334,36 @@
         .to(next, { opacity: 1, duration: 0.35, ease: "power2.out" });
     }
 
+    // Where the panel stacks (991px and below), the image box moves into the open item's body, under its text;
+    // wider, it goes back beside the list. The closing body's height is already tweening, so moving it out doesn't jump.
+    var stacked = window.matchMedia("(max-width: 991px)");
+    function place(item) {
+      var panel = item.closest(".r26-area-panel");
+      var stage = panel && panel.querySelector(".r26-area-stage");
+      if (!stage) return;
+      if (!stage._home) stage._home = { parent: stage.parentNode, next: stage.nextSibling };
+      if (stacked.matches) item.querySelector(".r26-acc-body").appendChild(stage);
+      else if (stage.parentNode !== stage._home.parent) stage._home.parent.insertBefore(stage, stage._home.next);
+    }
+
     function toggle(head) {
       var item = head.parentNode;
       if (item.classList.contains("is-open")) return;
       var open = item.parentNode.querySelector(".r26-acc-item.is-open");
       if (open) setOpen(open, false);
+      place(item);
       setOpen(item, true);
       showShot(item, animate);
     }
     var current = document.querySelectorAll(".r26-acc-item.is-open");
+    function placeAll() {
+      var open = document.querySelectorAll(".r26-acc-item.is-open");
+      for (var i = 0; i < open.length; i++) place(open[i]);
+    }
     for (var k = 0; k < current.length; k++) showShot(current[k], false);
+    placeAll();
+    if (stacked.addEventListener) stacked.addEventListener("change", placeAll);
+    else stacked.addListener(placeAll); // Safari < 14
     document.addEventListener("click", function (e) {
       var head = e.target.closest && e.target.closest(".r26-acc-head");
       if (head) toggle(head);
@@ -438,23 +458,26 @@
     var bg = ty.querySelector('[data-r26="ty-bg"]'), hint = ty.querySelector('[data-r26="ty-hint"]');
     var els = ty.querySelectorAll('[data-r26="ty-card"]');
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // Per card, from the design reference: [pile x (vw), pile y (vh), pile rotation, spread x (vw), spread y (vh), width (vw)].
-    var D = [[-6,-6,-16,-40,-30,14],[8,-7,14,-21,-35,12],[-9,2,-5,-2,-37,11.5],[3,-5,-3,17,-34,11],[10,3,7,38,-29,14],[-5,6,6,-38,2,13],
-             [6,8,-8,42,1,11],[-10,8,4,-37,32,15],[11,-2,-10,-17,36,12.5],[-2,9,3,2,37,13],[5,4,-6,21,35,12],[0,0,2,39,30,14.5]];
-    // Phones: spread into three columns above and below the copy.
+    // Per card, from the Figma spread (node 19195:4014, 1440x836, measured from the centre):
+    // [pile x (vw), pile y (vh), pile rotation, spread x (vw), spread y (vh), width (vw)].
+    var D = [[-6,-6,-16,-39,-30,12.3],[8,-7,14,22.4,33,12.3],[-9,2,-5,-1,-36,13.9],[3,-5,-3,16,-33,9.6],[10,3,7,36,-30,14.3],[-5,6,6,-37,-4,14.1],
+             [6,8,-8,-31,15,8.1],[-10,8,4,-39.3,33,13.4],[11,-2,-10,-23.6,37,13.6],[-2,9,3,-8.2,34,12.9],[5,4,-6,31,15,11.3],[0,0,2,6.7,38,12.7],
+             [-7,-3,9,36,-4,18],[7,-8,-12,-20,-35,15.6],[2,6,-4,38.9,36,14.3]];
+    // Phones: the first 12 spread into three columns above and below the copy; the rest are hidden.
     var M = [[-32,-37.5],[0,-37.5],[32,-37.5],[-32,-25.5],[0,-25.5],[32,-25.5],[-32,25.5],[0,25.5],[32,25.5],[-32,37.5],[0,37.5],[32,37.5]];
     var n = Math.min(els.length, D.length), S = [], small = false, raw = -1, last = "", px = 0, py = 0, sx = 0, sy = 0, on = false;
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
     function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
     function measure() {
       var vw = window.innerWidth / 100, vh = box.clientHeight / 100;
+      var f = Math.min(1, vh / vw * 1440 / 836); // shrink cards on screens shorter than the 1440x836 design, so they don't overlap
       small = window.innerWidth <= 767 || window.matchMedia("(pointer: coarse)").matches;
       for (var i = 0; i < n; i++) {
         var d = D[i], ar = parseFloat(els[i].getAttribute("data-ar")) || 1.33;
-        var w = Math.round(small ? 30 * vw : Math.min(d[5] * 1.3, Math.sqrt(d[5] * d[5] * ar)) * vw), h = Math.round(small ? w * 0.74 : w / ar);
-        gsap.set(els[i], { width: w, height: h, marginLeft: -w / 2, marginTop: -h / 2, zIndex: i + 1 });
-        S[i] = { sx: (small ? d[0] * 0.6 : d[0]) * vw, sy: (small ? d[1] * 0.6 : d[1]) * vh, ex: (small ? M[i][0] : d[3]) * vw,
-                 ey: (small ? M[i][1] : d[4]) * vh, rot: d[2], depth: 0.55 + i / (n - 1) * 0.75 };
+        var w = Math.round((small ? 30 : d[5] * f) * vw), h = Math.round(small ? w * 0.74 : w / ar), m = M[i] || M[0];
+        gsap.set(els[i], { width: w, height: h, marginLeft: -w / 2, marginTop: -h / 2, zIndex: i + 1, autoAlpha: small && !M[i] ? 0 : 1 });
+        S[i] = { sx: (small ? d[0] * 0.6 : d[0]) * vw, sy: (small ? d[1] * 0.6 : d[1]) * vh, ex: (small ? m[0] : d[3]) * vw,
+                 ey: (small ? m[1] : d[4]) * vh, rot: d[2], depth: 0.55 + i / (n - 1) * 0.75 };
       }
       raw = -1; last = "";
     }
